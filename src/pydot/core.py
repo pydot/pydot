@@ -1831,7 +1831,7 @@ class Dot(Graph):
           On Windows, these have the notorious ".exe" extension that,
           only for the above strings, will be added automatically.
 
-          The ``$PATH`` is inherited from ``os.env['PATH']`` and
+          The ``$PATH`` is inherited from ``os.environ`` and
           passed to ``subprocess.Popen`` using the `env` argument.
 
           If you haven't added Graphviz to your ``$PATH`` on Windows,
@@ -1921,7 +1921,7 @@ class Dot(Graph):
           On Windows, these have the notorious ".exe" extension that,
           only for the above strings, will be added automatically.
 
-          The ``$PATH`` is inherited from ``os.env['PATH']`` and
+          The ``$PATH`` is inherited from ``os.environ`` and
           passed to ``subprocess.Popen`` using the `env` argument.
 
           If you haven't added Graphviz to your ``$PATH`` on Windows,
