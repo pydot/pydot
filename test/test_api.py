@@ -134,6 +134,26 @@ def test_edge_handling() -> None:
     assert g.get_edges() == []
 
 
+def test_del_edge_out_of_range_preserves_matching_edges() -> None:
+    graph = pydot.Dot()
+    graph.add_edge(pydot.Edge("a", "b", label="first"))
+    graph.add_edge(pydot.Edge("a", "b", label="second"))
+
+    for index in (2, 10, -3):
+        assert not graph.del_edge("a", "b", index=index)
+        assert [edge.get_label() for edge in graph.get_edge("a", "b")] == [
+            "first",
+            "second",
+        ]
+
+    assert graph.del_edge("a", "b", index=-1)
+    assert [edge.get_label() for edge in graph.get_edge("a", "b")] == [
+        "first",
+    ]
+    assert graph.del_edge("a", "b")
+    assert not graph.get_edge("a", "b")
+
+
 def test_edge_compare_fail() -> None:
     e1 = pydot.Edge("a", "b")
     e2 = pydot.Edge("c", "d")
