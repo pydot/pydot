@@ -1323,17 +1323,17 @@ class Graph(Common):
         if isinstance(dst, Node):
             dst = dst.get_name()
 
-        if (src, dst) in self.obj_dict["edges"]:
-            if index is not None and index < len(
-                self.obj_dict["edges"][(src, dst)]
-            ):
-                del self.obj_dict["edges"][(src, dst)][index]
-                return True
-            else:
-                del self.obj_dict["edges"][(src, dst)]
-                return True
-
-        return False
+        edges = self.obj_dict["edges"]
+        key = (src, dst)
+        if key not in edges:
+            return False
+        if index is None:
+            del edges[key]
+        elif -len(edges[key]) <= index < len(edges[key]):
+            del edges[key][index]
+        else:
+            return False
+        return True
 
     def get_edge(self, src_or_list: Any, dst: Any = None) -> list[Edge]:
         """Retrieve an edge from the graph.
