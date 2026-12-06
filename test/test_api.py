@@ -109,6 +109,7 @@ def test_edge_handling() -> None:
     g.add_edge(pydot.Edge(a.get_name(), b.get_name()))
     g.add_edge(pydot.Edge(b.get_name(), c.get_name()))
     g.add_edge(pydot.Edge(b, c))
+    g.add_edge(pydot.Edge(b, c, label="last"))
 
     a_b_out = g.get_edge("a", "b")
     assert len(a_b_out) == 1
@@ -118,7 +119,7 @@ def test_edge_handling() -> None:
     assert a_b.get_destination() == "b"
 
     b_c_out = g.get_edge(("b", "c"))
-    assert len(b_c_out) == 2
+    assert len(b_c_out) == 3
     b_c = b_c_out[0]
     assert isinstance(b_c, pydot.Edge)
     assert b_c.get_source() == "b"
@@ -129,6 +130,10 @@ def test_edge_handling() -> None:
 
     assert g.del_edge(("a", "b"), "badarg")
     assert g.del_edge(("b", "c"), 0)
+    assert g.del_edge(b, c, index=-1)
+    remaining = g.get_edge("b", "c")
+    assert len(remaining) == 1
+    assert remaining[0].get_label() is None
     assert g.del_edge(b, c)
     assert not g.del_edge("b", "c")
     assert g.get_edges() == []
@@ -139,19 +144,13 @@ def test_del_edge_out_of_range_preserves_matching_edges() -> None:
     graph.add_edge(pydot.Edge("a", "b", label="first"))
     graph.add_edge(pydot.Edge("a", "b", label="second"))
 
-    for index in (2, 10, -3):
-        assert not graph.del_edge("a", "b", index=index)
+    for index in (2, -3):
+        with pytest.raises(IndexError):
+            graph.del_edge("a", "b", index=index)
         assert [edge.get_label() for edge in graph.get_edge("a", "b")] == [
             "first",
             "second",
         ]
-
-    assert graph.del_edge("a", "b", index=-1)
-    assert [edge.get_label() for edge in graph.get_edge("a", "b")] == [
-        "first",
-    ]
-    assert graph.del_edge("a", "b")
-    assert not graph.get_edge("a", "b")
 
 
 def test_edge_compare_fail() -> None:
