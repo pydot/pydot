@@ -101,13 +101,26 @@ def test_node_handling() -> None:
     assert len(g.get_nodes()) == 1
 
 
-def test_del_node_out_of_range_index_keeps_matching_nodes() -> None:
+@pytest.mark.parametrize("index", [5, -3])
+def test_del_node_out_of_range_index_keeps_matching_nodes(index: int) -> None:
     g = pydot.Graph("G")
     g.add_node(pydot.Node("a"))
     g.add_node(pydot.Node("a"))
 
-    assert not g.del_node("a", index=5)
+    with pytest.raises(IndexError):
+        g.del_node("a", index=index)
     assert len(g.get_node("a")) == 2
+
+
+def test_del_node_negative_index_deletes_last_matching_node() -> None:
+    g = pydot.Graph("G")
+    first = pydot.Node("a", label="first")
+    g.add_node(first)
+    g.add_node(pydot.Node("a", label="last"))
+
+    assert g.del_node("a", index=-1)
+    assert g.get_node("a")[0].get_label() == first.get_label()
+    assert len(g.get_node("a")) == 1
 
 
 def test_edge_handling() -> None:
