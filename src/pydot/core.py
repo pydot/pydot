@@ -1210,8 +1210,8 @@ class Graph(Common):
         will be deleted.
 
         'index' should be an integer specifying the position
-        of the node to delete. If index is larger than the
-        number of nodes with that name, no action is taken.
+        of the node to delete. If the name exists but index is
+        out of range, IndexError is raised.
 
         If nodes are deleted it returns True. If no action
         is taken it returns False.
@@ -1220,12 +1220,11 @@ class Graph(Common):
             name = name.get_name()
 
         if name in self.obj_dict["nodes"]:
-            if index is not None and index < len(self.obj_dict["nodes"][name]):
-                del self.obj_dict["nodes"][name][index]
-                return True
-            else:
+            if index is None:
                 del self.obj_dict["nodes"][name]
-                return True
+            else:
+                del self.obj_dict["nodes"][name][index]
+            return True
 
         return False
 
