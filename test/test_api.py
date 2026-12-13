@@ -153,6 +153,15 @@ def test_del_edge_out_of_range_preserves_matching_edges() -> None:
         ]
 
 
+def test_del_edge_by_index_removes_last_match() -> None:
+    graph = pydot.Dot()
+    graph.add_edge(pydot.Edge("a", "b"))
+
+    assert graph.del_edge("a", "b", index=0)
+    assert not graph.del_edge("a", "b")
+    assert not graph.del_edge("a", "b", index=0)
+
+
 def test_edge_compare_fail() -> None:
     e1 = pydot.Edge("a", "b")
     e2 = pydot.Edge("c", "d")

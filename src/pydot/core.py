@@ -1331,6 +1331,8 @@ class Graph(Common):
             del edges[key]
         else:
             del edges[key][index]
+            if not edges[key]:
+                del edges[key]
         return True
 
     def get_edge(self, src_or_list: Any, dst: Any = None) -> list[Edge]:
