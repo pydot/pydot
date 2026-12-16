@@ -803,6 +803,19 @@ def test_generated_create_write() -> None:
     assert svg == written
 
 
+def test_removed_output_formats() -> None:
+    """Removed Graphviz formats are excluded from OUTPUT_FORMATS (#273)."""
+    removed = {"dia", "hpgl", "mif", "vtx"}
+    assert removed.isdisjoint(pydot.OUTPUT_FORMATS)
+    dot = pydot.Dot()
+    assert removed.isdisjoint(dot.formats)
+    for fmt in removed:
+        assert not hasattr(dot, f"create_{fmt}")
+        assert not hasattr(dot, f"write_{fmt}")
+    assert hasattr(dot, "create_svg")
+    assert hasattr(dot, "write_svg")
+
+
 def test_prog_with_args() -> None:
     g = pydot.Dot()
     u = pydot.Node("a")

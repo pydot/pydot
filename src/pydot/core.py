@@ -93,20 +93,17 @@ OUTPUT_FORMATS: Final = {
     "cmap",
     "cmapx",
     "cmapx_np",
-    "dia",
     "dot",
     "fig",
     "gd",
     "gd2",
     "gif",
-    "hpgl",
     "imap",
     "imap_np",
     "ismap",
     "jpe",
     "jpeg",
     "jpg",
-    "mif",
     "mp",
     "pcl",
     "pdf",
@@ -121,7 +118,6 @@ OUTPUT_FORMATS: Final = {
     "vml",
     "vmlz",
     "vrml",
-    "vtx",
     "wbmp",
     "xdot",
     "xlib",
@@ -1796,7 +1792,7 @@ class Dot(Graph):
             write_'format'(path, prog='program')
 
         which are automatically defined for all the supported formats.
-        [write_ps(), write_gif(), write_dia(), ...]
+        [write_ps(), write_gif(), write_svg(), ...]
 
         The encoding is passed to ``open`` [1].
 
@@ -1883,7 +1879,7 @@ class Dot(Graph):
 
           - ``create_ps()``
           - ``create_gif()``
-          - ``create_dia()``
+          - ``create_svg()``
 
         If ``prog`` is a sequence, instead of a string,
         then the elements after the first are expected to be
