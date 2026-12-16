@@ -321,7 +321,7 @@ def any_needs_quotes(s: str) -> bool | None:
     return None
 
 
-def id_needs_quotes(s: str) -> bool:
+def id_needs_quotes(s: str, *, allow_ports: bool = False) -> bool:
     """Checks whether a string is a dot language ID.
 
     It will check whether the string is solely composed
@@ -345,22 +345,25 @@ def id_needs_quotes(s: str) -> bool:
     if any_result is not None:
         return any_result
 
-    for test_re in [
-        id_re_alpha_nums,
-        id_re_alpha_nums_with_ports,
-    ]:
-        if test_re.match(s):
+    if id_re_alpha_nums.match(s):
+        return False
+
+    if allow_ports:
+        if id_re_alpha_nums_with_ports.match(s):
             return False
 
-    m = id_re_with_port.match(s)
-    if m:
-        return id_needs_quotes(m.group(1)) or id_needs_quotes(m.group(2))
+        m = id_re_with_port.match(s)
+        if m:
+            return id_needs_quotes(m.group(1)) or id_needs_quotes(m.group(2))
 
     return True
 
 
 def quote_id_if_necessary(
-    s: str, unquoted_keywords: Sequence[str] | None = None
+    s: str,
+    unquoted_keywords: Sequence[str] | None = None,
+    *,
+    allow_ports: bool = False,
 ) -> str:
     """Enclose identifier in quotes, if needed."""
     unquoted = [
@@ -378,7 +381,7 @@ def quote_id_if_necessary(
     if s.lower() in dot_keywords:
         return make_quoted(s)
 
-    if id_needs_quotes(s):
+    if id_needs_quotes(s, allow_ports=allow_ports):
         return make_quoted(s)
 
     return s
@@ -914,7 +917,7 @@ class Edge(Common):
             a = node_ref[:node_port_idx]
             b = node_ref[(node_port_idx + 1) :]
 
-            node = quote_id_if_necessary(a)
+            node = quote_id_if_necessary(a, allow_ports=True)
             node += ":" + quote_id_if_necessary(b)
 
             return node

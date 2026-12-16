@@ -717,6 +717,55 @@ def test_quote_id_with_embedded_double_quote() -> None:
         """)
 
 
+def test_colon_quoting() -> None:
+    """Quote colons in graph/node names while keeping edge ports (#601)."""
+    g = pydot.Graph("G:aGraph")
+    n = pydot.Node("a:port", color="red")
+    n.set_name("z:foo")
+    g.add_node(n)
+    sg = pydot.Subgraph("sg:foo")
+    cl = pydot.Cluster("14:30")
+    g.add_subgraph(sg)
+    g.add_subgraph(cl)
+    g.add_edge(pydot.Edge("a:port", "b:port2"))
+    g.add_edge(pydot.Edge("foo:bar:nw", "baz"))
+    g.add_edge(pydot.Edge('"a b":p1:nw', "foo.bar:port"))
+
+    expected = textwrap.dedent("""\
+        digraph "G:aGraph" {
+        "z:foo" [color=red];
+        subgraph "sg:foo" {
+        }
+        subgraph "cluster_14:30" {
+        }
+        a:port -> b:port2;
+        foo:bar:nw -> baz;
+        "a b":p1:nw -> "foo.bar":port;
+        }
+        """)
+    assert g.to_string() == expected
+
+    parsed = pydot.graph_from_dot_data(expected)
+    assert parsed is not None
+    assert len(parsed) == 1
+    assert parsed[0].to_string() == expected
+
+    n_num = pydot.Node("a")
+    n_num.set_name("12:34")
+    assert n_num.to_string() == '"12:34";'
+
+    n_quoted = pydot.Node("a")
+    n_quoted.set_name('"z:foo"')
+    assert n_quoted.to_string() == '"z:foo";'
+
+    n_html = pydot.Node("a")
+    n_html.set_name("<z:foo>")
+    assert n_html.to_string() == "<z:foo>;"
+
+    assert pydot.quote_id_if_necessary("a:b") == '"a:b"'
+    assert pydot.quote_id_if_necessary("a:b", allow_ports=True) == "a:b"
+
+
 @pytest.mark.xfail(reason="We mishandle two-colon (id:port:compass) endpoints")
 def test_edge_with_port_and_compass() -> None:
     g = pydot.Graph("G")
