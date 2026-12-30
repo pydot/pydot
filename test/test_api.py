@@ -1032,3 +1032,25 @@ def test_object_cloning(objdict: dict[str, T.Any]) -> None:
     newg = pydot.Dot("G")
     assert newg != g
     assert newg != h
+
+def test_add_node_duplicate_performance(monkeypatch):
+    graph = pydot.Dot()
+    reconstructed = 0
+    original_init = pydot.Node.__init__
+
+    def tracked_init(self, *args, **kwargs):
+        nonlocal reconstructed
+
+        if kwargs.get("obj_dict") is not None:
+            reconstructed += 1
+
+        original_init(self, *args, **kwargs)
+
+    with monkeypatch.context() as patcher:
+        patcher.setattr(pydot.Node, "__init__", tracked_init)
+
+        for i in range(10):
+            graph.add_node(pydot.Node("same", label=str(i)))
+
+    assert reconstructed == 0
+    assert len(graph.get_node("same")) == 10
