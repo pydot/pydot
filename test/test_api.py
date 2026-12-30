@@ -1033,6 +1033,7 @@ def test_object_cloning(objdict: dict[str, T.Any]) -> None:
     assert newg != g
     assert newg != h
 
+
 def test_add_node_duplicate_performance(monkeypatch):
     graph = pydot.Dot()
     reconstructed = 0
