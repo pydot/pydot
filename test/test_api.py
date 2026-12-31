@@ -14,6 +14,7 @@ import subprocess
 import textwrap
 import typing as T
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 import pytest
@@ -1034,24 +1035,14 @@ def test_object_cloning(objdict: dict[str, T.Any]) -> None:
     assert newg != h
 
 
-def test_add_node_duplicate_performance(monkeypatch):
+def test_add_node_does_not_reconstruct_existing_nodes() -> None:
     graph = pydot.Dot()
-    reconstructed = 0
-    original_init = pydot.Node.__init__
+    labels = [str(i) for i in range(10)]
+    nodes = [pydot.Node("same", label=label) for label in labels]
 
-    def tracked_init(self, *args, **kwargs):
-        nonlocal reconstructed
+    # Regression test for issue #618.
+    with patch.object(pydot.Node, "__init__", side_effect=AssertionError):
+        for node in nodes:
+            graph.add_node(node)
 
-        if kwargs.get("obj_dict") is not None:
-            reconstructed += 1
-
-        original_init(self, *args, **kwargs)
-
-    with monkeypatch.context() as patcher:
-        patcher.setattr(pydot.Node, "__init__", tracked_init)
-
-        for i in range(10):
-            graph.add_node(pydot.Node("same", label=str(i)))
-
-    assert reconstructed == 0
-    assert len(graph.get_node("same")) == 10
+    assert [n.get_label() for n in graph.get_node("same")] == labels
