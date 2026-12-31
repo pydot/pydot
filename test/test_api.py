@@ -14,6 +14,7 @@ import subprocess
 import textwrap
 import typing as T
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 import pytest
@@ -1032,3 +1033,16 @@ def test_object_cloning(objdict: dict[str, T.Any]) -> None:
     newg = pydot.Dot("G")
     assert newg != g
     assert newg != h
+
+
+def test_add_node_does_not_reconstruct_existing_nodes() -> None:
+    graph = pydot.Dot()
+    labels = [str(i) for i in range(10)]
+    nodes = [pydot.Node("same", label=label) for label in labels]
+
+    # Regression test for issue #618.
+    with patch.object(pydot.Node, "__init__", side_effect=AssertionError):
+        for node in nodes:
+            graph.add_node(node)
+
+    assert [n.get_label() for n in graph.get_node("same")] == labels

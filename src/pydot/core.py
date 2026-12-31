@@ -1183,7 +1183,7 @@ class Graph(Common):
                 + str(graph_node)
             )
 
-        node = self.get_node(graph_node.get_name())
+        node = self.obj_dict["nodes"].get(graph_node.get_name())
 
         if not node:
             self.obj_dict["nodes"][graph_node.get_name()] = [
