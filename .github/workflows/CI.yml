@@ -94,14 +94,14 @@ jobs:
         run: cp test/compare_images.sh "${{ env.TEST_ERROR_DIR }}"
       - name: "Publish error artifacts"
         if: ${{ failure() }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-errors-${{ runner.os }}-${{ matrix.python-version }}
           path: ${{ env.TEST_ERROR_DIR }}
           if-no-files-found: ignore
       - name: "Publish coverage-data artifact"
         if: ${{ always() }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-data-${{ runner.os }}-${{ matrix.python-version }}
           path: .coverage.*
@@ -155,7 +155,7 @@ jobs:
           MERGE_COVERAGE_FILES: true
           ANNOTATE_MISSING_LINES: true
       - name: "Store PR comment for secure workflow"
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.coverage_comment.outputs.COMMENT_FILE_WRITTEN == 'true'
         with:
           name: python-coverage-comment-action
